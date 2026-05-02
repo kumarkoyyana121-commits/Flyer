@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,900;1,400;1,700&family=Cabinet+Grotesk:wght@300;400;500;700;800&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F1EC;--surface:#FFFFFF;--surface2:#EDE9E2;--border:#DDD8D0;--border2:#BDB7AE;
+  --ink:#1A1714;--ink2:#46413C;--muted:#9A9088;
+  --accent:#C8410A;--accent2:#E05A20;--green:#2A6E4A;
+  --shadow:0 1px 4px rgba(26,23,20,.07),0 6px 20px rgba(26,23,20,.06);
+  --shadow-lg:0 10px 40px rgba(26,23,20,.13);
+  --r:16px;
+  --fd:'Fraunces',serif;--fb:'Cabinet Grotesk',sans-serif;--fm:'Fira Code',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--fb);overflow:hidden}
+.app{display:flex;height:100vh}
+.sidebar{width:76px;background:var(--ink);display:flex;flex-direction:column;align-items:center;padding:22px 0 26px;gap:4px;flex-shrink:0}
+.logo{font-family:var(--fd);font-size:10px;font-style:italic;font-weight:900;color:#F4F1EC;letter-spacing:2px;writing-mode:vertical-rl;transform:rotate(180deg);padding-bottom:20px;margin-bottom:8px;border-bottom:1px solid rgba(244,241,236,.1);width:100%;text-align:center}
+.nav{width:52px;height:52px;border-radius:12px;border:1px solid transparent;background:transparent;color:rgba(244,241,236,.38);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:17px;transition:all .18s}
+.nav span{font-size:7px;font-family:var(--fm);letter-spacing:.8px;text-transform:uppercase}
+.nav:hover{background:rgba(244,241,236,.08);color:rgba(244,241,236,.75)}
+.nav.on{background:var(--accent);color:#fff;border-color:var(--accent2)}
+.sb-gap{flex:1}
+.set-btn{width:42px;height:42px;border-radius:10px;border:1px solid rgba(244,241,236,.14);background:transparent;color:rgba(244,241,236,.38);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .18s}
+.set-btn:hover{color:#fff;border-color:rgba(244,241,236,.4)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 26px;gap:14px;background:var(--surface);flex-shrink:0}
+.page-title{font-family:var(--fd);font-size:19px;font-weight:600;font-style:italic}
+.panel{display:none;flex:1;overflow-y:auto;padding:26px;flex-direction:column;gap:18px}
+.panel.on{display:flex}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.clabel{font-size:10px;font-family:var(--fm);letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+label{font-size:11px;font-family:var(--fm);letter-spacing:1px;text-transform:uppercase;color:var(--ink2);display:block;margin-bottom:5px}
+textarea,input[type=text],input[type=password],select{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--ink);font-family:var(--fb);font-size:14px;padding:10px 13px;outline:none;transition:border-color .18s,box-shadow .18s}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,65,10,.08);background:#fff}
+textarea{resize:vertical;min-height:76px}
+.btn{padding:10px 18px;border-radius:10px;border:none;font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.bp{background:var(--accent);color:#fff}
+.bp:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(200,65,10,.3)}
+.bp:disabled{opacity:.4;cursor:not-allowed}
+.bo{background:transparent;color:var(--ink2);border:1.5px solid var(--border2)}
+.bo:hover{border-color:var(--accent);color:var(--accent)}
+.bs{padding:7px 13px;font-size:12px;border-radius:8px}
+.row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px;flex:1;min-width:150px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+.spd{border-color:rgba(26,23,20,.12);border-top-color:var(--accent)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.upz{border:2px dashed var(--border2);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:all .18s;color:var(--muted);font-size:12px;background:var(--bg)}
+.upz:hover,.upz.drag{border-color:var(--accent);color:var(--accent);background:rgba(200,65,10,.04)}
+.upz .ico{font-size:22px;margin-bottom:5px}
+.hero{font-family:var(--fd);font-size:38px;font-weight:900;font-style:italic;line-height:1.1}
+.hero em{color:var(--accent)}
+.hero-s{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.6}
+.tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.tile{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:22px;cursor:pointer;transition:all .2s}
+.tile:hover{border-color:var(--accent);box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.ticon{font-size:26px;margin-bottom:10px}
+.tname{font-family:var(--fd);font-size:17px;font-weight:600;margin-bottom:5px}
+.tdesc{font-size:12px;color:var(--muted);line-height:1.5}
+.setup{background:var(--ink);border-radius:var(--r);padding:18px 22px;color:rgba(244,241,236,.68);font-size:13px;line-height:1.85}
+.setup strong{color:#F4F1EC}.setup a{color:#F4A060;text-decoration:none}
+.fgrid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+.sbadge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;font-family:var(--fm);flex-shrink:0}
+.srow{display:flex;gap:9px;align-items:center;margin-bottom:12px}
+.slbl{font-size:11px;font-weight:700;color:var(--ink2);font-family:var(--fm);text-transform:uppercase;letter-spacing:1px}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vcard{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;transition:all .2s}
+.vcard:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.vnum{padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--border);font-size:9px;font-family:var(--fm);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.vimg{aspect-ratio:4/5;background:var(--surface2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vimg img{width:100%;height:100%;object-fit:cover}
+.vph{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+.vact{padding:9px 11px;border-top:1px solid var(--border);display:flex;gap:6px}
+.pwrap{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.pbar{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+.cmsgs{max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.msg{padding:11px 15px;border-radius:12px;font-size:13px;line-height:1.7;max-width:85%;white-space:pre-wrap}
+.msg.u{background:var(--accent);color:#fff;align-self:flex-end;border-radius:12px 12px 2px 12px}
+.msg.a{background:var(--surface2);color:var(--ink);border:1px solid var(--border);align-self:flex-start;border-radius:12px 12px 12px 2px}
+.msg.e{background:rgba(200,65,10,.08);color:var(--accent);border:1px solid rgba(200,65,10,.2);align-self:flex-start}
+.bagrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bacard{border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.balbl{padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--border);font-size:9px;font-family:var(--fm);color:var(--muted);letter-spacing:1.5px}
+.baimg{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--surface2)}
+.baimg img{max-width:100%;max-height:100%;object-fit:contain}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--border);border:none;padding:0;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer}
+.mov{display:none;position:fixed;inset:0;background:rgba(26,23,20,.62);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center}
+.mov.on{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:30px;width:440px;max-width:95vw;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow-lg)}
+.mtitle{font-family:var(--fd);font-size:22px;font-weight:600;font-style:italic}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.hint a{color:var(--accent);text-decoration:none}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.toasts{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:8px;z-index:999}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">Studio AI</div>
+  <button class="nav on" data-p="home" onclick="nav('home',this)">🏠<span>Home</span></button>
+  <button class="nav" data-p="flyer" onclick="nav('flyer',this)">🎨<span>Flyer</span></button>
+  <button class="nav" data-p="chat" onclick="nav('chat',this)">🤖<span>Chat</span></button>
+  <button class="nav" data-p="bgrem" onclick="nav('bgrem',this)">✂️<span>BG Rem</span></button>
+  <button class="nav" data-p="tts" onclick="nav('tts',this)">🔊<span>TTS</span></button>
+  <div class="sb-gap"></div>
+  <button class="set-btn" onclick="openSet()">⚙️</button>
+</aside>
+<main class="main">
+  <div class="topbar"><div class="page-title" id="ptitle">Studio AI</div></div>
+
+  <!-- HOME -->
+  <div class="panel on" id="panel-home">
+    <div><div class="hero">Your Personal<br><em>AI Design Studio</em></div><div class="hero-s">Four powerful AI tools — built for graphic designers.</div></div>
+    <div class="tgrid">
+      <div class="tile" onclick="nav('flyer',document.querySelector('[data-p=flyer]'))"><div class="ticon">🎨</div><div class="tname">Flyer Generator</div><div class="tdesc">4:5 ratio · Logo + Reference + Footer · 3 auto variants · Description field</div></div>
+      <div class="tile" onclick="nav('chat',document.querySelector('[data-p=chat]'))"><div class="ticon">🤖</div><div class="tname">Gemini Chat</div><div class="tdesc">Copy, captions, content ideas — Gemini 2.0 Flash (Free!)</div></div>
+      <div class="tile" onclick="nav('bgrem',document.querySelector('[data-p=bgrem]'))"><div class="ticon">✂️</div><div class="tname">BG Remover</div><div class="tdesc">Instant background removal — 50 free/month</div></div>
+      <div class="tile" onclick="nav('tts',document.querySelector('[data-p=tts]'))"><div class="ticon">🔊</div><div class="tname">Text to Speech</div><div class="tdesc">Text to voice + Download audio — completely free</div></div>
+    </div>
+    <div class="setup"><strong>⚡ Netlify → Environment Variables లో add చేయండి:</strong><br>• <strong>GEMINI_API_KEY</strong> → <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> (Free!)<br>• <strong>REMOVEBG_API_KEY</strong> → <a href="https://www.remove.bg/api" target="_blank">remove.bg/api</a> (50 free/month)</div>
+  </div>
+
+  <!-- FLYER -->
+  <div class="panel" id="panel-flyer">
+    <div class="fgrid">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="srow"><div class="sbadge">1</div><div class="slbl">Flyer Content</div></div>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div><label>Business / Event Name</label><input type="text" id="f-name" placeholder="e.g. Spice Garden Restaurant"></div>
+            <div><label>Offer / Content</label><textarea id="f-offer" rows="2" placeholder="e.g. Monday Madness — Buy 1 Get 1 FREE Biryani!"></textarea></div>
+            <div><label>Description / Extra Details</label><textarea id="f-desc" rows="2" placeholder="e.g. Valid every Monday, Dine-in only, Limited time offer"></textarea></div>
+            <div><label>Flyer Style</label>
+              <select id="f-style">
+                <option value="modern trendy vibrant social media poster design">Modern & Trendy</option>
+                <option value="traditional Indian festive decorative warm colors">Traditional Indian Festive</option>
+                <option value="minimal clean professional elegant whitespace">Minimal & Clean</option>
+                <option value="bold typographic large text high impact">Bold Typographic</option>
+                <option value="luxury premium elegant fine dining dark background">Luxury / Premium</option>
+                <option value="playful fun colorful street food energetic">Playful & Fun</option>
+              </select>
+            </div>
+            <div><label>Footer Row</label><input type="text" id="f-footer" placeholder="📍 Address  |  📞 Phone  |  🌐 Website"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="srow"><div class="sbadge">2</div><div class="slbl">Attach Images (Optional)</div></div>
+          <div class="row">
+            <div class="col"><label>Logo</label><div class="upz" id="logo-z" onclick="document.getElementById('logo-inp').click()"><div class="ico">🏷️</div><div>Upload Logo</div></div><input type="file" id="logo-inp" accept="image/*" style="display:none" onchange="handleLogo(event)"></div>
+            <div class="col"><label>Reference Image</label><div class="upz" id="ref-z" onclick="document.getElementById('ref-inp').click()"><div class="ico">🖼️</div><div>Upload Reference</div></div><input type="file" id="ref-inp" accept="image/*" style="display:none" onchange="handleRef(event)"></div>
+          </div>
+        </div>
+        <button class="btn bp" style="width:100%;justify-content:center;padding:13px" onclick="genFlyers()" id="gen-btn">✨ Generate 3 Flyer Variants</button>
+        <div id="prog-wrap" style="display:none;flex-direction:column;gap:6px">
+          <div style="font-size:11px;color:var(--muted);font-family:var(--fm)" id="prog-lbl">Preparing...</div>
+          <div class="pwrap"><div class="pbar" id="pbar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:16px">
+          <div class="clabel">Generated Variants — 4:5 (1080×1350)</div>
+          <div class="vgrid" id="vgrid">
+            <div class="vcard"><div class="vnum">Variant 01</div><div class="vimg"><div class="vph">🎨<br>Awaiting</div></div></div>
+            <div class="vcard"><div class="vnum">Variant 02</div><div class="vimg"><div class="vph">🎨<br>Awaiting</div></div></div>
+            <div class="vcard"><div class="vnum">Variant 03</div><div class="vimg"><div class="vph">🎨<br>Awaiting</div></div></div>
+          </div>
+        </div>
+        <div class="card" id="prompts-card" style="display:none;padding:16px">
+          <div class="clabel">Auto-Generated Prompts</div>
+          <div id="prompts-out" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="panel" id="panel-chat">
+    <div class="card"><div class="clabel">Gemini 2.0 Flash Chat</div><div class="cmsgs" id="cmsgs"><div class="msg a">👋 Hello! నేను Gemini. ఏదైనా help చేయనా?</div></div></div>
+    <div class="card">
+      <textarea id="cin" placeholder="Message type చేయండి... (Ctrl+Enter to send)" rows="3" onkeydown="if(event.ctrlKey&&event.key==='Enter')sendChat()"></textarea>
+      <div class="row" style="margin-top:10px">
+        <span style="font-size:11px;color:var(--muted);font-family:var(--fm)">Ctrl+Enter</span>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn bo bs" onclick="clearChat()">Clear</button>
+          <button class="btn bp bs" onclick="sendChat()" id="cbtn">Send →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BG REMOVE -->
+  <div class="panel" id="panel-bgrem">
+    <div class="card">
+      <div class="clabel">Upload Image</div>
+      <div class="upz" id="bgz" onclick="document.getElementById('bginp').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="bgDrop(event)">
+        <div class="ico">🖼️</div><div>Click or drag & drop</div><div style="font-size:11px;margin-top:3px">JPG, PNG, WEBP</div>
+      </div>
+      <input type="file" id="bginp" accept="image/*" style="display:none" onchange="loadBg(event)">
+      <div id="bgctrl" style="display:none;margin-top:12px">
+        <div class="row" style="margin-bottom:10px;align-items:center"><img id="bgprev" style="height:72px;border-radius:8px;border:1px solid var(--border)"><span id="bgname" style="font-size:12px;color:var(--ink2)"></span></div>
+        <div class="row"><button class="btn bp" onclick="removeBg()" id="bgbtn">✂️ Remove Background</button><button class="btn bo" onclick="resetBg()">↩ Reset</button></div>
+      </div>
+    </div>
+    <div class="card" id="bgres" style="display:none">
+      <div class="clabel">Result</div>
+      <div class="bagrid">
+        <div class="bacard"><div class="balbl">ORIGINAL</div><div class="baimg"><img id="babef"></div></div>
+        <div class="bacard"><div class="balbl">REMOVED</div><div class="baimg" style="background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 0 0/20px 20px"><img id="baaft"></div></div>
+      </div>
+      <div style="margin-top:10px"><a id="bgdl" class="btn bo bs" download="removed-bg.png">⬇️ Download PNG</a></div>
+    </div>
+  </div>
+
+  <!-- TTS -->
+  <div class="panel" id="panel-tts">
+    <div class="card"><div class="clabel">Enter Text</div><textarea id="ttxt" placeholder="Text ఇక్కడ type చేయండి..." rows="8"></textarea></div>
+    <div class="card">
+      <div class="clabel">Voice Settings</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div><label>Voice</label><select id="tvoice"></select></div>
+        <div><label>Speed: <span id="rv">1.0</span>×</label><input type="range" id="trate" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('rv').textContent=parseFloat(this.value).toFixed(1)"></div>
+        <div><label>Pitch: <span id="pv">1.0</span></label><input type="range" id="tpitch" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('pv').textContent=parseFloat(this.value).toFixed(1)"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn bp" onclick="speak()">🔊 Speak</button>
+        <button class="btn bo" onclick="stopSpeak()">⏹ Stop</button>
+        <button class="btn bo" onclick="document.getElementById('ttxt').value=''">🗑 Clear</button>
+      </div>
+      <div id="tts-st" style="font-size:12px;color:var(--muted);margin-top:10px;font-family:var(--fm)"></div>
+      <div id="tts-dl" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:8px;font-family:var(--fm);letter-spacing:1px">DOWNLOAD AUDIO</div>
+        <button class="btn bo bs" onclick="downloadTTS()">⬇️ Download Audio</button>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- Modal -->
+<div class="mov" id="smod">
+  <div class="modal">
+    <div class="mtitle">Setup Guide</div>
+    <div style="background:rgba(42,110,74,.07);border:1px solid rgba(42,110,74,.2);border-radius:10px;padding:14px;font-size:12px;color:var(--green);line-height:1.7">🔒 All API keys Netlify backend లో secure గా store అవుతాయి.</div>
+    <div style="background:rgba(200,65,10,.05);border:1px solid rgba(200,65,10,.12);border-radius:10px;padding:14px;font-size:13px;color:var(--ink2);line-height:2">
+      Netlify → Project configuration → Environment variables లో:<br>
+      <strong>GEMINI_API_KEY</strong> → <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--accent)">aistudio.google.com/apikey</a> (Free!)<br>
+      <strong>REMOVEBG_API_KEY</strong> → <a href="https://www.remove.bg/api" target="_blank" style="color:var(--accent)">remove.bg/api</a>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn bo" onclick="closeSet()">Close</button></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+let chatHist=[],bgRaw=null,bgMime=null,logoB64=null,logoMime=null,refB64=null,refMime=null,ttsBlob=null;
+
+window.addEventListener('load',()=>{loadVoices();if(typeof speechSynthesis!=='undefined'&&speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=loadVoices;});
+
+const TITLES={home:'Studio AI',flyer:'Flyer Generator',chat:'Gemini Chat',bgrem:'Background Remover',tts:'Text to Speech'};
+function nav(id,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.nav').forEach(b=>b.classList.remove('on'));document.getElementById('panel-'+id).classList.add('on');if(btn)btn.classList.add('on');document.getElementById('ptitle').textContent=TITLES[id]||id;}
+function openSet(){document.getElementById('smod').classList.add('on');}
+function closeSet(){document.getElementById('smod').classList.remove('on');}
+function toast(msg,dur=2500){const t=document.createElement('div');t.textContent=msg;Object.assign(t.style,{background:'#1A1714',color:'#F4F1EC',borderRadius:'10px',padding:'10px 16px',fontSize:'13px',fontFamily:'var(--fm)'});document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),dur);}
+
+function handleLogo(e){const f=e.target.files[0];if(!f)return;readF(f,(b,m)=>{logoB64=b;logoMime=m;document.getElementById('logo-z').innerHTML=`<img src="data:${m};base64,${b}" style="height:56px;border-radius:8px"><div style="font-size:10px;margin-top:4px;color:var(--green)">✓ Uploaded</div>`;});}
+function handleRef(e){const f=e.target.files[0];if(!f)return;readF(f,(b,m)=>{refB64=b;refMime=m;document.getElementById('ref-z').innerHTML=`<img src="data:${m};base64,${b}" style="height:56px;border-radius:8px"><div style="font-size:10px;margin-top:4px;color:var(--green)">✓ Uploaded</div>`;});}
+function readF(file,cb){const r=new FileReader();r.onload=e=>{const s=e.target.result;cb(s.split(',')[1],file.type);};r.readAsDataURL(file);}
+function setP(pct,lbl){document.getElementById('pbar').style.width=pct+'%';document.getElementById('prog-lbl').textContent=lbl;}
+
+async function apiChat(messages){const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})});const d=await res.json();if(d.error)throw new Error(d.error);return d.reply||'';}
+async function apiImage(prompt){const res=await fetch('/api/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});const d=await res.json();if(d.error)throw new Error(d.error);return d;}
+
+async function genFlyers(){
+  const name=document.getElementById('f-name').value.trim();
+  const offer=document.getElementById('f-offer').value.trim();
+  const desc=document.getElementById('f-desc').value.trim();
+  const footer=document.getElementById('f-footer').value.trim();
+  const style=document.getElementById('f-style').value;
+  if(!name||!offer){toast('❌ Business name and offer enter చేయండి!');return;}
+  const btn=document.getElementById('gen-btn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Working...';
+  document.getElementById('prog-wrap').style.display='flex';setP(5,'Preparing...');
+  document.getElementById('vgrid').innerHTML=[1,2,3].map(n=>`<div class="vcard" id="vc-${n}"><div class="vnum">Variant 0${n}</div><div class="vimg" id="vi-${n}"><div class="vph"><span class="spd spin"></span><div style="margin-top:8px">Generating...</div></div></div></div>`).join('');
+  document.getElementById('prompts-card').style.display='none';
+  try{
+    setP(20,'Step 1/3 — Creating prompts...');
+    const usr=`Create 3 different image generation prompts for a 4:5 portrait promotional flyer:
+Business: ${name}
+Offer: ${offer}
+${desc?`Details: ${desc}`:''}
+${footer?`Footer: ${footer}`:''}
+Visual style: ${style}
+
+Rules: Each prompt must describe a complete professional flyer, include the text visually, have unique layout (variant 1: top-heavy, 2: centered, 3: bottom-heavy), include relevant visuals, be 150+ words, specify "4:5 portrait flyer".
+Return ONLY valid JSON: ["prompt1","prompt2","prompt3"]`;
+    const raw=await apiChat([{role:'user',content:usr}]);
+    let prompts;
+    try{prompts=JSON.parse(raw.replace(/```json|```/g,'').trim());}
+    catch{const m=raw.match(/"([^"]{60,})"/g);if(m&&m.length>=3){prompts=m.slice(0,3).map(x=>x.replace(/^"|"$/g,''));}else throw new Error('Prompt generation failed.');}
+    document.getElementById('prompts-out').innerHTML=prompts.map((p,i)=>`<div style="padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--border)"><div style="font-size:9px;font-family:var(--fm);color:var(--accent);margin-bottom:4px">VARIANT ${i+1}</div><div style="font-size:11px;color:var(--ink2);line-height:1.6">${p}</div></div>`).join('');
+    document.getElementById('prompts-card').style.display='block';
+    for(let i=0;i<3;i++){
+      setP(35+(i*22),`Step 2/3 — Image ${i+1} of 3...`);
+      const vi=document.getElementById(`vi-${i+1}`);const vc=document.getElementById(`vc-${i+1}`);
+      try{const res=await apiImage(prompts[i]);const src=`data:${res.mimeType};base64,${res.image}`;vi.innerHTML=`<img src="${src}" alt="Variant ${i+1}">`;vc.innerHTML+=`<div class="vact"><a href="${src}" download="flyer-${i+1}.png" class="btn bo bs" style="flex:1;justify-content:center">⬇️ Download</a></div>`;}
+      catch(e){vi.innerHTML=`<div class="vph" style="color:var(--accent)">❌ ${e.message}</div>`;}
+    }
+    setP(100,'✅ Done!');toast('🎨 3 Flyers ready!');
+  }catch(e){toast('❌ '+e.message,4000);setP(0,'Error');}
+  btn.disabled=false;btn.innerHTML='✨ Generate 3 Flyer Variants';
+}
+
+async function sendChat(){
+  const inp=document.getElementById('cin');const text=inp.value.trim();if(!text)return;
+  const msgs=document.getElementById('cmsgs');
+  msgs.innerHTML+=`<div class="msg u">${esc(text)}</div>`;
+  inp.value='';chatHist.push({role:'user',content:text});
+  const ld=document.createElement('div');ld.className='msg a';ld.innerHTML='<span class="spd spin"></span>';msgs.appendChild(ld);msgs.scrollTop=msgs.scrollHeight;
+  document.getElementById('cbtn').disabled=true;
+  try{const r=await apiChat(chatHist);chatHist.push({role:'assistant',content:r});ld.innerHTML=esc(r);}
+  catch(e){ld.className='msg e';ld.textContent='❌ '+e.message;}
+  document.getElementById('cbtn').disabled=false;msgs.scrollTop=msgs.scrollHeight;
+}
+function clearChat(){chatHist=[];document.getElementById('cmsgs').innerHTML='<div class="msg a">Chat cleared!</div>';}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+
+function bgDrop(e){e.preventDefault();document.getElementById('bgz').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)loadBgData(f);}
+function loadBg(e){const f=e.target.files[0];if(f)loadBgData(f);}
+function loadBgData(file){bgMime=file.type;const r=new FileReader();r.onload=ev=>{const src=ev.target.result;bgRaw=src.split(',')[1];document.getElementById('bgprev').src=src;document.getElementById('bgname').textContent=file.name;document.getElementById('bgctrl').style.display='block';document.getElementById('bgres').style.display='none';document.getElementById('babef').src=src;};r.readAsDataURL(file);}
+async function removeBg(){
+  if(!bgRaw)return;const btn=document.getElementById('bgbtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Processing...';
+  try{const res=await fetch('/api/bgremove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageBase64:bgRaw,mimeType:bgMime})});const d=await res.json();if(d.error)throw new Error(d.error);const src=`data:${d.mimeType};base64,${d.image}`;document.getElementById('baaft').src=src;document.getElementById('bgdl').href=src;document.getElementById('bgres').style.display='block';toast('✅ Done!');}
+  catch(e){toast('❌ '+e.message,4000);}
+  btn.disabled=false;btn.innerHTML='✂️ Remove Background';
+}
+function resetBg(){bgRaw=null;document.getElementById('bgctrl').style.display='none';document.getElementById('bgres').style.display='none';document.getElementById('bginp').value='';}
+
+function loadVoices(){if(typeof speechSynthesis==='undefined')return;const s=document.getElementById('tvoice');const v=speechSynthesis.getVoices();if(!v.length)return;s.innerHTML=v.map((x,i)=>`<option value="${i}">${x.name} (${x.lang})</option>`).join('');}
+function speak(){
+  if(typeof speechSynthesis==='undefined'){toast('❌ Chrome వాడండి!');return;}
+  const text=document.getElementById('ttxt').value.trim();if(!text){toast('Text enter చేయండి!');return;}
+  speechSynthesis.cancel();ttsBlob=null;document.getElementById('tts-dl').style.display='none';
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const dest=ctx.createMediaStreamDestination();
+    const recorder=new MediaRecorder(dest.stream);
+    const chunks=[];
+    recorder.ondataavailable=e=>chunks.push(e.data);
+    recorder.onstop=()=>{ttsBlob=new Blob(chunks,{type:'audio/webm'});document.getElementById('tts-dl').style.display='block';};
+    recorder.start();
+    const v=speechSynthesis.getVoices();const i=document.getElementById('tvoice').value;
+    const u=new SpeechSynthesisUtterance(text);
+    if(v[i])u.voice=v[i];u.rate=parseFloat(document.getElementById('trate').value);u.pitch=parseFloat(document.getElementById('tpitch').value);
+    u.onstart=()=>document.getElementById('tts-st').textContent='🔊 Speaking...';
+    u.onend=()=>{document.getElementById('tts-st').textContent='✅ Done!';recorder.stop();};
+    speechSynthesis.speak(u);
+  }catch(e){
+    const v=speechSynthesis.getVoices();const i=document.getElementById('tvoice').value;
+    const u=new SpeechSynthesisUtterance(text);
+    if(v[i])u.voice=v[i];u.rate=parseFloat(document.getElementById('trate').value);u.pitch=parseFloat(document.getElementById('tpitch').value);
+    u.onstart=()=>document.getElementById('tts-st').textContent='🔊 Speaking...';
+    u.onend=()=>{document.getElementById('tts-st').textContent='✅ Done!';document.getElementById('tts-dl').style.display='block';ttsBlob='fallback';};
+    speechSynthesis.speak(u);
+  }
+}
+function downloadTTS(){
+  if(ttsBlob instanceof Blob){const url=URL.createObjectURL(ttsBlob);const a=document.createElement('a');a.href=url;a.download='speech.webm';a.click();URL.revokeObjectURL(url);}
+  else{toast('🔊 మళ్ళీ Speak చేసి download అవుతుంది...');speak();}
+}
+function stopSpeak(){if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();document.getElementById('tts-st').textContent='⏹ Stopped.';}
+</script>
+</body>
+</html>
